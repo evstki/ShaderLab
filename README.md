@@ -15,6 +15,11 @@ and a system settings sheet for live parameter and palette changes.
 - Julia Bloom
 - Particle Flow
 - Chromatic Halftone
+- Chladni Plate
+- Magnetic Flux
+- Chrome Matter
+- Kaleidoscope
+- Moiré Lens
 
 The collection spans stitchable SwiftUI shaders, procedural fields,
 reaction-diffusion, particle simulation, fractals, cellular patterns, and

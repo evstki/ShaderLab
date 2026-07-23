@@ -10,6 +10,11 @@ private enum ShaderDestination: String, CaseIterable, Identifiable, Hashable {
     case juliaBloom = "Julia Bloom"
     case particleFlow = "Particle Flow"
     case chromaticHalftone = "Chromatic Halftone"
+    case chladniPlate = "Chladni Plate"
+    case magneticFlux = "Magnetic Flux"
+    case chromeMatter = "Chrome Matter"
+    case kaleidoscope = "Kaleidoscope"
+    case moireLens = "Moiré Lens"
 
     var id: String { rawValue }
 }
@@ -42,6 +47,16 @@ struct ContentView: View {
                     ParticleFlowExplorerView()
                 case .chromaticHalftone:
                     ChromaticHalftoneExplorerView()
+                case .chladniPlate:
+                    ChladniPlateExplorerView()
+                case .magneticFlux:
+                    MagneticFluxExplorerView()
+                case .chromeMatter:
+                    ChromeMatterExplorerView()
+                case .kaleidoscope:
+                    KaleidoscopeExplorerView()
+                case .moireLens:
+                    MoireLensExplorerView()
                 }
             }
         }
