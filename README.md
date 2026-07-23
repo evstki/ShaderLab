@@ -1,9 +1,8 @@
-# Shader Lab
+# iOS 26 Shader Examples
 
-Shader Lab is an iOS 26 SwiftUI app for exploring interactive Metal
-experiments. Each shader has its own full-screen canvas, native back
-navigation, and a system settings sheet for live parameter and palette
-changes.
+iOS 26 Shader Examples is a SwiftUI app for exploring interactive Metal
+experiments. Each shader has its own full-screen canvas, native back navigation,
+and a system settings sheet for live parameter and palette changes.
 
 ## Shaders
 
