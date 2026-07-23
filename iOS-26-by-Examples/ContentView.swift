@@ -1,0 +1,53 @@
+import SwiftUI
+
+private enum ShaderDestination: String, CaseIterable, Identifiable, Hashable {
+    case waveBlur = "Wave Blur"
+    case ditherField = "Dither Field"
+    case reactionGarden = "Reaction Garden"
+    case glassOrbit = "Glass Orbit"
+    case signalRibbons = "Signal Ribbons"
+    case cellularTides = "Cellular Tides"
+    case juliaBloom = "Julia Bloom"
+    case particleFlow = "Particle Flow"
+    case chromaticHalftone = "Chromatic Halftone"
+
+    var id: String { rawValue }
+}
+
+struct ContentView: View {
+    var body: some View {
+        NavigationStack {
+            List(ShaderDestination.allCases) { destination in
+                NavigationLink(destination.rawValue, value: destination)
+            }
+            .navigationTitle("Shaders")
+            .navigationSubtitle("Explore and tweak")
+            .navigationDestination(for: ShaderDestination.self) { destination in
+                switch destination {
+                case .waveBlur:
+                    WaveExplorerView()
+                case .ditherField:
+                    DitherExplorerView()
+                case .reactionGarden:
+                    ReactionExplorerView()
+                case .glassOrbit:
+                    GlassOrbitExplorerView()
+                case .signalRibbons:
+                    SignalRibbonsExplorerView()
+                case .cellularTides:
+                    CellularTidesExplorerView()
+                case .juliaBloom:
+                    JuliaBloomExplorerView()
+                case .particleFlow:
+                    ParticleFlowExplorerView()
+                case .chromaticHalftone:
+                    ChromaticHalftoneExplorerView()
+                }
+            }
+        }
+    }
+}
+
+#Preview {
+    ContentView()
+}
