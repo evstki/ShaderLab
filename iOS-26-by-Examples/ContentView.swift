@@ -15,6 +15,11 @@ private enum ShaderDestination: String, CaseIterable, Identifiable, Hashable {
     case chromeMatter = "Chrome Matter"
     case kaleidoscope = "Kaleidoscope"
     case moireLens = "Moiré Lens"
+    case eventHorizon = "Event Horizon"
+    case quasicrystal = "Quasicrystal"
+    case supershape = "Supershape"
+    case oilSlick = "Oil Slick"
+    case neonFold = "Neon Fold"
 
     var id: String { rawValue }
 }
@@ -57,6 +62,16 @@ struct ContentView: View {
                     KaleidoscopeExplorerView()
                 case .moireLens:
                     MoireLensExplorerView()
+                case .eventHorizon:
+                    EventHorizonExplorerView()
+                case .quasicrystal:
+                    QuasicrystalExplorerView()
+                case .supershape:
+                    SupershapeExplorerView()
+                case .oilSlick:
+                    OilSlickExplorerView()
+                case .neonFold:
+                    NeonFoldExplorerView()
                 }
             }
         }

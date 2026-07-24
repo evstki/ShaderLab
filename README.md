@@ -20,10 +20,15 @@ and a system settings sheet for live parameter and palette changes.
 - Chrome Matter
 - Kaleidoscope
 - Moiré Lens
+- Event Horizon
+- Quasicrystal
+- Supershape
+- Oil Slick
+- Neon Fold
 
 The collection spans stitchable SwiftUI shaders, procedural fields,
 reaction-diffusion, particle simulation, fractals, cellular patterns, and
-multi-screen halftoning.
+multi-screen halftoning, optical interference, and mathematical visualization.
 
 ## Implementation
 
