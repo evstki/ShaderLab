@@ -56,7 +56,7 @@ struct SampleUIOverlay: View {
             Text("Find Your\nNext Adventure")
                 .font(.custom("Satoshi-Bold", size: 48, relativeTo: .largeTitle))
                 .tracking(-1.6)
-                .lineSpacing(-3)
+                .lineSpacing(-9)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.72)
                 .lineLimit(2)
@@ -100,7 +100,7 @@ struct SampleUIOverlay: View {
         }
         .foregroundStyle(style.foreground)
         .padding(.horizontal, 28)
-        .padding(.bottom, 52)
+        .padding(.bottom, 28)
         .accessibilityElement(children: .contain)
     }
 }
