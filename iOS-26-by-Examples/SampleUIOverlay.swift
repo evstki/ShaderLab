@@ -67,19 +67,6 @@ struct SampleUIOverlay: View {
         .foregroundStyle(.white)
         .padding(.horizontal, 28)
         .padding(.bottom, 52)
-        .background(alignment: .bottom) {
-            LinearGradient(
-                colors: [
-                    .clear,
-                    .black.opacity(0.12),
-                    .black.opacity(0.68),
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(height: 520)
-            .allowsHitTesting(false)
-        }
         .accessibilityElement(children: .contain)
     }
 
