@@ -20,6 +20,7 @@ private enum ShaderDestination: String, CaseIterable, Identifiable, Hashable {
     case supershape = "Supershape"
     case oilSlick = "Oil Slick"
     case neonFold = "Neon Fold"
+    case borderBeam = "Border Beam"
 
     var id: String { rawValue }
 }
@@ -72,6 +73,8 @@ struct ContentView: View {
                     OilSlickExplorerView()
                 case .neonFold:
                     NeonFoldExplorerView()
+                case .borderBeam:
+                    BorderBeamExplorerView()
                 }
             }
         }
