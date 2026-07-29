@@ -8,49 +8,50 @@ struct BorderBeamShaderView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let cardWidth = min(
-                proxy.size.width * configuration.cardWidthFraction,
-                420
-            )
-            let cardHeight = min(
-                cardWidth / configuration.cardAspectRatio,
-                proxy.size.height * 0.56
-            )
+            let cardWidth = min(proxy.size.width - 40, 348)
 
             ZStack {
                 Color.black
 
-                RoundedRectangle(
-                    cornerRadius: configuration.borderRadius,
-                    style: .continuous
-                )
-                .fill(Color(white: 0.035))
-                .frame(width: cardWidth, height: cardHeight)
-                .insetCardBeam(configuration, reduceMotion: reduceMotion)
+                beamCard(width: cardWidth)
                 .accessibilityHidden(true)
             }
         }
     }
-}
 
-private extension View {
-    func insetCardBeam(
-        _ configuration: BorderBeamConfiguration,
-        reduceMotion: Bool
-    ) -> some View {
-        borderBeam(
-            configuration.size,
-            colorVariant: configuration.colorVariant,
-            theme: .dark,
-            staticColors: configuration.staticColors || reduceMotion,
-            duration: reduceMotion ? .infinity : configuration.duration,
-            active: configuration.isActive,
-            borderRadius: configuration.borderRadius,
-            brightness: configuration.brightness,
-            saturation: configuration.saturation,
-            hueRange: configuration.hueRange,
-            strength: configuration.strength
-        )
+    @ViewBuilder
+    private func beamCard(width: CGFloat) -> some View {
+        if configuration.usesPackageDefaults, !reduceMotion {
+            BorderBeam(size: .md) {
+                card(width: width, radius: 16)
+            }
+        } else {
+            BorderBeam(
+                size: configuration.size,
+                colorVariant: configuration.colorVariant,
+                theme: .dark,
+                staticColors: configuration.staticColors || reduceMotion,
+                duration: reduceMotion ? .infinity : configuration.duration,
+                active: configuration.isActive,
+                borderRadius: configuration.borderRadius,
+                brightness: configuration.brightness,
+                saturation: configuration.saturation,
+                hueRange: configuration.hueRange,
+                strength: configuration.strength
+            ) {
+                card(width: width, radius: configuration.borderRadius)
+            }
+        }
+    }
+
+    private func card(width: CGFloat, radius: Double) -> some View {
+        RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .fill(Color(white: 0.094))
+            .overlay {
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(Color(white: 0.22), lineWidth: 1)
+            }
+            .frame(width: width, height: 122)
     }
 }
 

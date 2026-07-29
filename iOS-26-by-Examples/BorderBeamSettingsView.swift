@@ -8,6 +8,17 @@ struct BorderBeamSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("Source") {
+                    Toggle(
+                        "Package Defaults",
+                        isOn: $configuration.usesPackageDefaults
+                    )
+
+                    Text("Uses BorderBeam(size: .md) without visual overrides.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
                 Section("Beam") {
                     Picker("Style", selection: $configuration.size) {
                         Text("Full").tag(BeamSize.md)
@@ -26,6 +37,7 @@ struct BorderBeamSettingsView: View {
                     Toggle("Animation", isOn: $configuration.isActive)
                     Toggle("Static Colors", isOn: $configuration.staticColors)
                 }
+                .disabled(configuration.usesPackageDefaults)
 
                 Section("Motion") {
                     ShaderSliderRow(
@@ -46,6 +58,7 @@ struct BorderBeamSettingsView: View {
                     )
                     .disabled(configuration.staticColors)
                 }
+                .disabled(configuration.usesPackageDefaults)
 
                 Section("Appearance") {
                     ShaderSliderRow(
@@ -75,25 +88,7 @@ struct BorderBeamSettingsView: View {
                         suffix: " pt"
                     )
                 }
-
-                Section("Container") {
-                    ShaderSliderRow(
-                        title: "Width",
-                        value: $configuration.cardWidthFraction,
-                        range: 0.68...0.92,
-                        step: 0.01,
-                        digits: 0,
-                        scale: 100,
-                        suffix: "%"
-                    )
-                    ShaderSliderRow(
-                        title: "Aspect Ratio",
-                        value: $configuration.cardAspectRatio,
-                        range: 1...1.7,
-                        step: 0.05,
-                        digits: 2
-                    )
-                }
+                .disabled(configuration.usesPackageDefaults)
 
                 Section {
                     Button("Reset to Default", systemImage: "arrow.counterclockwise") {

@@ -1,12 +1,11 @@
 import BorderBeamKit
 
 struct BorderBeamConfiguration {
+    var usesPackageDefaults: Bool
     var size: BeamSize
     var colorVariant: BeamColorVariant
     var duration: Double
     var borderRadius: Double
-    var cardWidthFraction: Double
-    var cardAspectRatio: Double
     var brightness: Double
     var saturation: Double
     var hueRange: Double
@@ -15,15 +14,14 @@ struct BorderBeamConfiguration {
     var isActive: Bool
 
     static let `default` = BorderBeamConfiguration(
+        usesPackageDefaults: true,
         size: .md,
         colorVariant: .colorful,
-        duration: 2.8,
-        borderRadius: 28,
-        cardWidthFraction: 0.84,
-        cardAspectRatio: 1.28,
-        brightness: 1.4,
-        saturation: 1.35,
-        hueRange: 36,
+        duration: 1.96,
+        borderRadius: 16,
+        brightness: 1.3,
+        saturation: 1.2,
+        hueRange: 30,
         strength: 1,
         staticColors: false,
         isActive: true
