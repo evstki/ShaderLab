@@ -25,10 +25,12 @@ and a system settings sheet for live parameter and palette changes.
 - Supershape
 - Oil Slick
 - Neon Fold
+- Border Beam
 
 The collection spans stitchable SwiftUI shaders, procedural fields,
 reaction-diffusion, particle simulation, fractals, cellular patterns, and
-multi-screen halftoning, optical interference, and mathematical visualization.
+multi-screen halftoning, optical interference, mathematical visualization,
+and a package-backed animated beam that follows the device screen edge.
 
 ## Implementation
 
@@ -36,9 +38,11 @@ multi-screen halftoning, optical interference, and mathematical visualization.
   and `Slider`
 - Metal stitchable shaders and dedicated renderers where stateful simulation
   is required
-- Touch interaction and live controls for every experiment
+- Touch interaction where it fits, plus live controls for every experiment
 - Reduce Motion support for timeline-driven shaders
 - Color dithering on SwiftUI shader output to reduce visible gradient banding
+- `BorderBeamKit` 1.4.0 SwiftUI and Metal port, sourced from
+  [border-beam](https://github.com/Jakubantalik/border-beam)
 
 ## Requirements
 
