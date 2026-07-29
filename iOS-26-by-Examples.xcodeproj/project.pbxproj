@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		060418992F01AF8B002B885C /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 060418982F01AF8B002B885C /* AppIcon.icon */; };
-		BB0000000000000000000001 /* BorderBeamKit in Frameworks */ = {isa = PBXBuildFile; productRef = BB0000000000000000000003 /* BorderBeamKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -31,7 +30,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				BB0000000000000000000001 /* BorderBeamKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -77,7 +75,6 @@
 			);
 			name = "iOS-26-by-Examples";
 			packageProductDependencies = (
-				BB0000000000000000000003 /* BorderBeamKit */,
 			);
 			productName = "iOS-26-by-Examples";
 			productReference = 0642B4D72E13EAF20047B6E0 /* iOS-26-by-Examples.app */;
@@ -109,9 +106,6 @@
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 0642B4D82E13EAF20047B6E0 /* Products */;
-			packageReferences = (
-				BB0000000000000000000002 /* XCLocalSwiftPackageReference "Packages/BorderBeamKit" */,
-			);
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -349,21 +343,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
-/* Begin XCLocalSwiftPackageReference section */
-		BB0000000000000000000002 /* XCLocalSwiftPackageReference "Packages/BorderBeamKit" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = Packages/BorderBeamKit;
-		};
-/* End XCLocalSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		BB0000000000000000000003 /* BorderBeamKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = BB0000000000000000000002 /* XCLocalSwiftPackageReference "Packages/BorderBeamKit" */;
-			productName = BorderBeamKit;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 0642B4CF2E13EAF10047B6E0 /* Project object */;
 }
