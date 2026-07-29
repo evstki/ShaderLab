@@ -7,14 +7,34 @@ struct BorderBeamShaderView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Color.black
-            .deviceEdgeBeam(configuration, reduceMotion: reduceMotion)
-            .deviceEdgeBeam(configuration, reduceMotion: reduceMotion)
+        GeometryReader { proxy in
+            let cardWidth = min(
+                proxy.size.width * configuration.cardWidthFraction,
+                420
+            )
+            let cardHeight = min(
+                cardWidth / configuration.cardAspectRatio,
+                proxy.size.height * 0.56
+            )
+
+            ZStack {
+                Color.black
+
+                RoundedRectangle(
+                    cornerRadius: configuration.borderRadius,
+                    style: .continuous
+                )
+                .fill(Color(white: 0.035))
+                .frame(width: cardWidth, height: cardHeight)
+                .insetCardBeam(configuration, reduceMotion: reduceMotion)
+                .accessibilityHidden(true)
+            }
+        }
     }
 }
 
 private extension View {
-    func deviceEdgeBeam(
+    func insetCardBeam(
         _ configuration: BorderBeamConfiguration,
         reduceMotion: Bool
     ) -> some View {

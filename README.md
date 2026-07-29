@@ -30,7 +30,7 @@ and a system settings sheet for live parameter and palette changes.
 The collection spans stitchable SwiftUI shaders, procedural fields,
 reaction-diffusion, particle simulation, fractals, cellular patterns, and
 multi-screen halftoning, optical interference, mathematical visualization,
-and a package-backed animated beam that follows the device screen edge.
+and a package-backed animated beam around a configurable inset card.
 
 ## Implementation
 

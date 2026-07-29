@@ -67,12 +67,31 @@ struct BorderBeamSettingsView: View {
                         step: 0.05
                     )
                     ShaderSliderRow(
-                        title: "Screen Radius",
+                        title: "Corner Radius",
                         value: $configuration.borderRadius,
-                        range: 32...72,
+                        range: 12...48,
                         step: 1,
                         digits: 0,
                         suffix: " pt"
+                    )
+                }
+
+                Section("Container") {
+                    ShaderSliderRow(
+                        title: "Width",
+                        value: $configuration.cardWidthFraction,
+                        range: 0.68...0.92,
+                        step: 0.01,
+                        digits: 0,
+                        scale: 100,
+                        suffix: "%"
+                    )
+                    ShaderSliderRow(
+                        title: "Aspect Ratio",
+                        value: $configuration.cardAspectRatio,
+                        range: 1...1.7,
+                        step: 0.05,
+                        digits: 2
                     )
                 }
 
