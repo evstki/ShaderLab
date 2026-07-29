@@ -433,3 +433,78 @@ static float stopAlpha(float t, float a0, float p1, float a1, float p2, float a2
     }
     return half4(0.0);
 }
+
+// ── Rounded-perimeter line layer ─────────────────────────────────────────────
+//
+// Uses the original line family's radial-ellipse records, but interprets each
+// blob as a tangential span and inward height on the rounded-rectangle path.
+// Blob center X is a perimeter fraction and center Y is signed inward depth.
+
+[[ stitchable ]] half4 beamPerimeterLineLayer(
+    float2 position,
+    half4 inColor,
+    float2 size,
+    float cornerRadius,
+    float borderWidth,
+    float geomKind,
+    float edgeMaskPx,
+    device const float *blobs, int blobCount,
+    device const float *cm, int cmCount,
+    float opacity
+) {
+    float2 center = size * 0.5;
+    float2 rel = position - center;
+    int kind = int(geomKind);
+    float outerSDF = roundedRectSDF(rel, center, cornerRadius);
+    float outerCov = 1.0 - smoothstep(-1.0, 0.0, outerSDF);
+    float depth = -outerSDF;
+
+    float geom = outerCov;
+    if (kind == 0) {
+        float innerRadius = max(cornerRadius - borderWidth, 0.0);
+        float innerSDF = roundedRectSDF(rel, center - borderWidth, innerRadius);
+        float innerCov = 1.0 - smoothstep(-1.0, 0.0, innerSDF);
+        geom = outerCov - innerCov;
+    }
+    if (geom <= 0.0) return half4(0.0);
+
+    float mask = 1.0;
+    if (kind == 1 && edgeMaskPx > 0.0) {
+        mask = 1.0 - smoothstep(0.0, edgeMaskPx, max(depth, 0.0));
+    }
+    if (mask <= 0.001) return half4(0.0);
+
+    float path = roundedRectPerimeterFraction(position, size, cornerRadius);
+    float perimeter = roundedRectPerimeterLength(size, cornerRadius);
+    float4 acc = float4(0.0);
+    int nBlobs = blobCount / 14;
+
+    for (int i = nBlobs - 1; i >= 0; i--) {
+        device const float *e = blobs + i * 14;
+        float tangent = abs(fract(path - e[2] + 0.5) - 0.5) * perimeter;
+        float normal = depth - e[3];
+        float t = length(float2(
+            tangent / max(e[0], 0.001),
+            normal / max(e[1], 0.001)
+        ));
+        float alpha = stopAlpha(t, e[7], e[8], e[9], e[10], e[11], e[12]);
+        if (alpha <= 0.0) continue;
+        acc = srcOver(float4(float3(e[4], e[5], e[6]) * alpha, alpha), acc);
+    }
+
+    if (acc.a > 0.0001 && cmCount >= 9) {
+        float3 rgb = acc.rgb / acc.a;
+        float3 outRGB = float3(
+            dot(float3(cm[0], cm[1], cm[2]), rgb),
+            dot(float3(cm[3], cm[4], cm[5]), rgb),
+            dot(float3(cm[6], cm[7], cm[8]), rgb)
+        );
+        acc.rgb = clamp(outRGB, 0.0, 1.0) * acc.a;
+    }
+
+    float finalA = acc.a * geom * mask * clamp(opacity, 0.0, 1.0);
+    if (acc.a > 0.0001) {
+        return half4(half3(acc.rgb / acc.a) * finalA, finalA);
+    }
+    return half4(0.0);
+}

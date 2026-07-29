@@ -16,6 +16,7 @@ import SwiftUI
 /// the shared `beam-spec.json`.
 public struct BorderBeam<Content: View>: View {
     private let size: BeamSize
+    private let lineLayout: BeamLineLayout
     private let colorVariant: BeamColorVariant
     private let theme: BeamTheme
     private let staticColors: Bool
@@ -43,6 +44,7 @@ public struct BorderBeam<Content: View>: View {
 
     public init(
         size: BeamSize = .md,
+        lineLayout: BeamLineLayout = .bottom,
         colorVariant: BeamColorVariant = .colorful,
         theme: BeamTheme = .dark,
         staticColors: Bool = false,
@@ -59,6 +61,7 @@ public struct BorderBeam<Content: View>: View {
         @ViewBuilder content: () -> Content
     ) {
         self.size = size
+        self.lineLayout = lineLayout
         self.colorVariant = colorVariant
         self.theme = theme
         self.staticColors = staticColors
@@ -166,6 +169,7 @@ public struct BorderBeam<Content: View>: View {
     private var lineConfig: LineBeamConfig {
         let spec = BeamSpec.shared
         return LineBeamConfig(
+            layout: lineLayout,
             variant: colorVariant,
             theme: resolvedTheme,
             staticColors: finalStaticColors,
@@ -203,6 +207,7 @@ public extension View {
     /// Wraps the view in a ``BorderBeam``.
     func borderBeam(
         _ size: BeamSize = .md,
+        lineLayout: BeamLineLayout = .bottom,
         colorVariant: BeamColorVariant = .colorful,
         theme: BeamTheme = .dark,
         staticColors: Bool = false,
@@ -219,6 +224,7 @@ public extension View {
     ) -> some View {
         BorderBeam(
             size: size,
+            lineLayout: lineLayout,
             colorVariant: colorVariant,
             theme: theme,
             staticColors: staticColors,

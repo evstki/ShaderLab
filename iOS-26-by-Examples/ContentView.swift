@@ -21,6 +21,7 @@ private enum ShaderDestination: String, CaseIterable, Identifiable, Hashable {
     case oilSlick = "Oil Slick"
     case neonFold = "Neon Fold"
     case borderBeam = "Border Beam"
+    case lineBeam = "Line Beam"
 
     var id: String { rawValue }
 }
@@ -76,6 +77,8 @@ struct ContentView: View {
                         NeonFoldExplorerView()
                     case .borderBeam:
                         BorderBeamExplorerView()
+                    case .lineBeam:
+                        LineBeamExplorerView()
                     }
                 }
                 .sampleUIOverlay()

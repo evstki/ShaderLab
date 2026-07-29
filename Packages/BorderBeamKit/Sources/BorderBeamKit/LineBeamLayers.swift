@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Resolved configuration for the `line` family.
 struct LineBeamConfig {
+    let layout: BeamLineLayout
     let variant: BeamColorVariant
     let theme: String
     let staticColors: Bool
@@ -63,46 +64,115 @@ struct LineBeamLayers: View {
             hueDegrees: bloomHue, brightness: config.finalBrightness, saturation: config.finalSaturation
         )
 
-        let W = size.width
-        let H = size.height
-        let bx = v.x * W
-        let base = fade * v.edge * config.strength
-
-        let mask = spec.line.beamMaskEllipse
-        let bloomMask = spec.line.bloomMaskEllipse
-        let radial: [Float] = [
-            Float(bx), Float(H),
-            Float(mask.w * v.w), Float(mask.h * v.h),
-            Float(mask.softStop[0] / 100), Float(mask.softStop[1]), 1,
-        ]
-        let bloomRadial: [Float] = [
-            Float(bx), Float(H),
-            Float(bloomMask.w * v.w), Float(bloomMask.h * v.h),
-            Float(bloomMask.softStop[0] / 100), Float(bloomMask.softStop[1]), 1,
-        ]
-
         // Web parity: the animated bloom filter includes blur(8px); mono with
         // static colors gets base blur(6px); other static variants none.
         let bloomBlur: Double = config.staticColors
             ? (config.variant == .mono ? spec.line.monoBloomExtraBlurPx : 0)
             : spec.line.bloomBlurPx
 
+        if config.layout == .perimeter {
+            perimeterLayers(
+                size: size,
+                values: v,
+                fade: fade,
+                matrix: cm,
+                bloomMatrix: bloomCM,
+                bloomBlur: bloomBlur
+            )
+        } else {
+            let width = size.width
+            let height = size.height
+            let beamX = v.x * width
+            let base = fade * v.edge * config.strength
+            let mask = spec.line.beamMaskEllipse
+            let bloomMask = spec.line.bloomMaskEllipse
+            let radial: [Float] = [
+                Float(beamX), Float(height),
+                Float(mask.w * v.w), Float(mask.h * v.h),
+                Float(mask.softStop[0] / 100), Float(mask.softStop[1]), 1,
+            ]
+            let bloomRadial: [Float] = [
+                Float(beamX), Float(height),
+                Float(bloomMask.w * v.w), Float(bloomMask.h * v.h),
+                Float(bloomMask.softStop[0] / 100), Float(bloomMask.softStop[1]), 1,
+            ]
+
+            ZStack {
+                shaderLayer(
+                    size: size, geomKind: 1, edgeMaskPx: spec.rotate.innerEdgeMaskPx,
+                    radial: radial, blobs: innerBlobs(v: v, bx: beamX, height: height),
+                    matrix: cm, opacity: base * config.themeConfig.innerOpacity
+                )
+                shaderLayer(
+                    size: size, geomKind: 0, edgeMaskPx: 0,
+                    radial: radial, blobs: strokeBlobs(v: v, bx: beamX, height: height),
+                    matrix: cm, opacity: base * config.themeConfig.strokeOpacity
+                )
+                let bloom = shaderLayer(
+                    size: size, geomKind: 1, edgeMaskPx: 0,
+                    radial: bloomRadial,
+                    blobs: bloomBlobs(
+                        v: v,
+                        bx: beamX,
+                        width: width,
+                        height: height
+                    ),
+                    matrix: bloomCM, opacity: base * config.themeConfig.bloomOpacity
+                )
+                if bloomBlur > 0 {
+                    bloom.blur(radius: bloomBlur)
+                } else {
+                    bloom
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func perimeterLayers(
+        size: CGSize,
+        values: BeamAnimation.LineFrameValues,
+        fade: Double,
+        matrix: [Float],
+        bloomMatrix: [Float],
+        bloomBlur: Double
+    ) -> some View {
+        let base = fade * config.strength
+        let perimeter = roundedPerimeter(for: size)
+        let head = wrappedFraction(values.x)
+
         ZStack {
-            shaderLayer(
-                size: size, geomKind: 1, edgeMaskPx: spec.rotate.innerEdgeMaskPx,
-                radial: radial, blobs: innerBlobs(v: v, bx: bx, height: H),
-                matrix: cm, opacity: base * config.themeConfig.innerOpacity
+            perimeterShaderLayer(
+                size: size,
+                geomKind: 1,
+                edgeMaskPx: config.spec.rotate.innerEdgeMaskPx,
+                blobs: perimeterInnerBlobs(values: values, head: head, perimeter: perimeter),
+                matrix: matrix,
+                opacity: base * config.themeConfig.innerOpacity
             )
-            shaderLayer(
-                size: size, geomKind: 0, edgeMaskPx: 0,
-                radial: radial, blobs: strokeBlobs(v: v, bx: bx, height: H),
-                matrix: cm, opacity: base * config.themeConfig.strokeOpacity
+
+            perimeterShaderLayer(
+                size: size,
+                geomKind: 0,
+                edgeMaskPx: 0,
+                blobs: perimeterStrokeBlobs(values: values, head: head, perimeter: perimeter),
+                matrix: matrix,
+                opacity: base * config.themeConfig.strokeOpacity
             )
-            let bloom = shaderLayer(
-                size: size, geomKind: 1, edgeMaskPx: 0,
-                radial: bloomRadial, blobs: bloomBlobs(v: v, bx: bx, width: W, height: H),
-                matrix: bloomCM, opacity: base * config.themeConfig.bloomOpacity
+
+            let bloom = perimeterShaderLayer(
+                size: size,
+                geomKind: 1,
+                edgeMaskPx: 0,
+                blobs: perimeterBloomBlobs(
+                    values: values,
+                    head: head,
+                    perimeter: perimeter
+                ),
+                matrix: bloomMatrix,
+                opacity: base * config.themeConfig.bloomOpacity
             )
+
             if bloomBlur > 0 {
                 bloom.blur(radius: bloomBlur)
             } else {
@@ -160,6 +230,133 @@ struct LineBeamLayers: View {
             )
         }
         return blobs
+    }
+
+    // ── Rounded-perimeter adaptation ──
+
+    private func perimeterStrokeBlobs(
+        values: BeamAnimation.LineFrameValues,
+        head: Double,
+        perimeter: Double
+    ) -> [Float] {
+        var blobs: [Float] = []
+
+        if let highlight = config.spec.line.whiteHighlight[config.theme] {
+            let component = (highlight.onBlack ?? false) ? 0.0 : 1.0
+            let stops = highlight.stops.map {
+                BeamSpec.BloomStop(
+                    r: component * 255,
+                    g: component * 255,
+                    b: component * 255,
+                    a: $0[1],
+                    pos: $0[0] / 100
+                )
+            }
+            blobs += BlobEncoder.stops(
+                rx: highlight.w * values.w,
+                ry: highlight.h * values.h,
+                cx: head,
+                cy: -highlight.yOffset,
+                stops: stops
+            )
+        }
+
+        for blob in config.spec.palettes.line[config.variant.rawValue]![config.theme]! {
+            guard let color = BeamRGBA(css: blob.color) else { continue }
+            blobs += BlobEncoder.simple(
+                rx: blob.sizeW * values.w,
+                ry: blob.sizeH * values.h,
+                cx: wrappedFraction(head + blob.offsetX / perimeter),
+                cy: -blob.offsetY,
+                color: color
+            )
+        }
+
+        return blobs
+    }
+
+    private func perimeterInnerBlobs(
+        values: BeamAnimation.LineFrameValues,
+        head: Double,
+        perimeter: Double
+    ) -> [Float] {
+        var blobs: [Float] = []
+
+        for blob in config.spec.palettes.lineInner[config.variant.rawValue]! {
+            guard let color = BeamRGBA(css: blob.color) else { continue }
+            blobs += BlobEncoder.simple(
+                rx: blob.sizeW * values.w,
+                ry: blob.sizeH * values.h,
+                cx: wrappedFraction(head + blob.offsetX / perimeter),
+                cy: abs(blob.offsetY),
+                color: color
+            )
+        }
+
+        return blobs
+    }
+
+    private func perimeterBloomBlobs(
+        values: BeamAnimation.LineFrameValues,
+        head: Double,
+        perimeter: Double
+    ) -> [Float] {
+        var blobs: [Float] = []
+        let gradients = config.spec.line.bloomGradients[config.variant.rawValue]![config.theme]!
+        let visibleSpan = config.spec.line.bloomMaskEllipse.w * values.w * 2
+
+        for gradient in gradients {
+            let center = gradient.xPct.map {
+                wrappedFraction(head + ($0 / 100 - 0.5) * visibleSpan / perimeter)
+            } ?? head
+            blobs += BlobEncoder.stops(
+                rx: gradient.w.base * BeamAnimation.multValue(gradient.w.mult, values),
+                ry: gradient.h.base * BeamAnimation.multValue(gradient.h.mult, values),
+                cx: center,
+                cy: -gradient.yOffPx,
+                stops: gradient.stops
+            )
+        }
+
+        return blobs
+    }
+
+    private func roundedPerimeter(for size: CGSize) -> Double {
+        let width = Double(size.width)
+        let height = Double(size.height)
+        let radius = min(max(config.radius, 0), min(width, height) / 2)
+        return max(
+            2 * (width + height - 4 * radius) + 2 * .pi * radius,
+            1
+        )
+    }
+
+    private func wrappedFraction(_ value: Double) -> Double {
+        let remainder = value.truncatingRemainder(dividingBy: 1)
+        return remainder >= 0 ? remainder : remainder + 1
+    }
+
+    private func perimeterShaderLayer(
+        size: CGSize,
+        geomKind: Double,
+        edgeMaskPx: Double,
+        blobs: [Float],
+        matrix: [Float],
+        opacity: Double
+    ) -> some View {
+        let shader = ShaderLibrary.bundle(.module).beamPerimeterLineLayer(
+            .float2(size),
+            .float(config.radius),
+            .float(config.sizeConfig.borderWidth),
+            .float(geomKind),
+            .float(edgeMaskPx),
+            .floatArray(blobs),
+            .floatArray(matrix),
+            .float(opacity)
+        )
+        return Rectangle()
+            .fill(Color.white)
+            .colorEffect(shader)
     }
 
     private func shaderLayer(

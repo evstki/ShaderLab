@@ -19,6 +19,13 @@ BorderBeam(size: .md, colorVariant: .ocean, theme: .auto) {
 
 // Or as a modifier
 Card().borderBeam(.md, colorVariant: .colorful)
+
+// Original Line timing and spikes mapped around a closed perimeter.
+Card().borderBeam(
+    .line,
+    lineLayout: .perimeter,
+    colorVariant: .colorful
+)
 ```
 
 All web props are mirrored: `size`, `colorVariant`, `theme` (`.auto` follows
@@ -26,6 +33,10 @@ the system color scheme), `staticColors`, `duration`, `active` (fades in/out
 with `onActivate` / `onDeactivate` callbacks), `borderRadius` (explicit —
 SwiftUI has no auto-detection; falls back to the size preset), `brightness`,
 `saturation`, `hueRange`, `strength`.
+
+The `line` family keeps the web component's bottom-edge layout by default.
+Set `lineLayout: .perimeter` to reuse its radial ellipses, spike keyframes, and
+blurred bloom around a complete rounded rectangle.
 
 ## How it works
 

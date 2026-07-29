@@ -22,3 +22,6 @@ upstream rendering for its original 348 × 122 card:
 - The nine source blobs become 18 rounded-perimeter spans.
 - Beam travel and blob falloff use rounded-rectangle arc length.
 - Perimeter blobs animate their hue independently over an eight-second cycle.
+- The line family has an opt-in rounded-perimeter layout. Its default remains
+  the upstream bottom-only line, while the adapted layout maps the original
+  travel, breathe, spike, palette, and bloom data around a closed path.

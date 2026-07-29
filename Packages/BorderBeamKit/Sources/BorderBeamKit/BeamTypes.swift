@@ -14,6 +14,14 @@ public enum BeamSize: String, CaseIterable, Sendable {
     public var isPulse: Bool { self == .pulseOutside || self == .pulseInner }
 }
 
+/// Placement of the `line` family's animated spikes and bloom.
+public enum BeamLineLayout: String, CaseIterable, Sendable {
+    /// Original web behavior: the line travels along the wrapped view's bottom edge.
+    case bottom
+    /// Maps the original line ellipses and spike heights around the full perimeter.
+    case perimeter
+}
+
 /// Theme mode for adapting beam colors to the background.
 public enum BeamTheme: String, CaseIterable, Sendable {
     case dark

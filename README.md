@@ -26,11 +26,12 @@ and a system settings sheet for live parameter and palette changes.
 - Oil Slick
 - Neon Fold
 - Border Beam
+- Line Beam
 
 The collection spans stitchable SwiftUI shaders, procedural fields,
 reaction-diffusion, particle simulation, fractals, cellular patterns, and
 multi-screen halftoning, optical interference, mathematical visualization,
-and a package-backed animated beam around a configurable inset card.
+and package-backed animated beams adapted to the rounded phone perimeter.
 
 ## Implementation
 

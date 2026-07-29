@@ -130,6 +130,41 @@ struct SnapshotTests {
         #expect(blank.isEmpty, "these combinations rendered no beam: \(blank)")
     }
 
+    @Test func rendersPerimeterLine() throws {
+        let phoneSize = CGSize(width: 390, height: 844)
+        let phoneRadius: Double = 67.46
+
+        func render(active: Bool) -> Data? {
+            let scene = BorderBeam(
+                size: .line,
+                lineLayout: .perimeter,
+                colorVariant: .colorful,
+                theme: .dark,
+                active: active,
+                borderRadius: phoneRadius
+            ) {
+                RoundedRectangle(cornerRadius: phoneRadius, style: .continuous)
+                    .fill(Color(white: 0.094))
+                    .frame(width: phoneSize.width, height: phoneSize.height)
+            }
+            .frame(width: phoneSize.width, height: phoneSize.height)
+            .environment(\.beamFrozenTime, Self.frozenTime(for: .line))
+            .environment(\.colorScheme, .dark)
+
+            let renderer = ImageRenderer(content: scene)
+            renderer.scale = 1
+            guard let image = renderer.nsImage,
+                  let tiff = image.tiffRepresentation,
+                  let representation = NSBitmapImageRep(data: tiff)
+            else { return nil }
+            return representation.representation(using: .png, properties: [:])
+        }
+
+        let on = try #require(render(active: true))
+        let off = try #require(render(active: false))
+        #expect(Self.differs(on, off), "perimeter Line layout rendered no beam")
+    }
+
     /// True when two renders differ measurably — i.e. the beam painted
     /// something. Works for greyscale (`mono`) as well as colored variants.
     static func differs(_ a: Data, _ b: Data) -> Bool {
