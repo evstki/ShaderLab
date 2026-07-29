@@ -240,14 +240,12 @@ static float4 srcOver(float4 src, float4 dst) {
         mask = repeatedStopsAlpha(maskStops, maskCount, t, int(beamCount));
     }
 
-    // Inner layer: edge fade — union (mask add) of vertical + horizontal
-    // "solid at edges, transparent `edgeMaskPx` inward" linear gradients.
+    // Inner layer: fade inward from the rounded perimeter. The previous
+    // vertical/horizontal edge union left a visible rectangular cutoff where
+    // its four linear gradients ended, especially on phone-sized canvases.
     if (kind == 1 && edgeMaskPx > 0.0) {
-        float ev = max(1.0 - position.y / edgeMaskPx,
-                       1.0 - (size.y - position.y) / edgeMaskPx);
-        float eh = max(1.0 - position.x / edgeMaskPx,
-                       1.0 - (size.x - position.x) / edgeMaskPx);
-        float edge = clamp(max(ev, 0.0) + max(eh, 0.0), 0.0, 1.0);
+        float depth = max(-outerSDF, 0.0);
+        float edge = 1.0 - smoothstep(0.0, edgeMaskPx, depth);
         mask *= edge;
     }
     if (mask <= 0.001) return half4(0.0);

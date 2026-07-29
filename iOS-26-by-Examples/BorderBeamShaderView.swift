@@ -9,15 +9,22 @@ struct BorderBeamShaderView: View {
     var body: some View {
         GeometryReader { proxy in
             let screenRadius = displayCornerRadius(for: proxy.size)
-            let cardRadius = max(
-                screenRadius + configuration.cornerRadiusOffset,
+            let beamInset: CGFloat = 1
+            let beamSize = CGSize(
+                width: max(proxy.size.width - beamInset * 2, 1),
+                height: max(proxy.size.height - beamInset * 2, 1)
+            )
+            let beamRadius = max(
+                screenRadius - beamInset + configuration.cornerRadiusOffset,
                 0
             )
 
             ZStack {
-                Color.black
+                // The system display mask supplies the real device contour.
+                // Drawing a second rounded rectangle here only approximates it.
+                Color(white: 0.094)
 
-                beamCard(size: proxy.size, radius: cardRadius)
+                beamCard(size: beamSize, radius: beamRadius)
                     .accessibilityHidden(true)
             }
         }
@@ -27,7 +34,7 @@ struct BorderBeamShaderView: View {
     private func beamCard(size: CGSize, radius: CGFloat) -> some View {
         if configuration.usesPackageDefaults, !reduceMotion {
             BorderBeam(size: .md, borderRadius: radius) {
-                card(size: size, radius: radius)
+                card(size: size)
             }
         } else {
             BorderBeam(
@@ -43,18 +50,13 @@ struct BorderBeamShaderView: View {
                 hueRange: configuration.hueRange,
                 strength: configuration.strength
             ) {
-                card(size: size, radius: radius)
+                card(size: size)
             }
         }
     }
 
-    private func card(size: CGSize, radius: CGFloat) -> some View {
-        RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .fill(Color(white: 0.094))
-            .overlay {
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .strokeBorder(Color(white: 0.22), lineWidth: 1)
-            }
+    private func card(size: CGSize) -> some View {
+        Color(white: 0.094)
             .frame(width: size.width, height: size.height)
     }
 
