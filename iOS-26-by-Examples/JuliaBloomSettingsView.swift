@@ -7,6 +7,8 @@ struct JuliaBloomSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                SampleUISettingsSection()
+
                 Section("Fractal") {
                     ShaderSliderRow(
                         title: "Speed",

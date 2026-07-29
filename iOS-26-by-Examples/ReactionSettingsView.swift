@@ -7,6 +7,8 @@ struct ReactionSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                SampleUISettingsSection()
+
                 Section("Chemistry") {
                     ShaderSliderRow(
                         title: "Feed",

@@ -7,6 +7,8 @@ struct QuasicrystalSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                SampleUISettingsSection()
+
                 Section("Interference") {
                     ShaderSliderRow(
                         title: "Speed",

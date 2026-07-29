@@ -7,6 +7,8 @@ struct SignalRibbonsSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                SampleUISettingsSection()
+
                 Section("Motion") {
                     ShaderSliderRow(
                         title: "Speed",

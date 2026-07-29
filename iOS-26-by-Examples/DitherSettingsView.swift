@@ -7,6 +7,8 @@ struct DitherSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                SampleUISettingsSection()
+
                 fieldSection
                 ditherSection
                 interactionSection

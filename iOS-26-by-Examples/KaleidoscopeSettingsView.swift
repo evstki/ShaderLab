@@ -7,6 +7,8 @@ struct KaleidoscopeSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                SampleUISettingsSection()
+
                 Section("Mirror") {
                     ShaderSliderRow(
                         title: "Speed",

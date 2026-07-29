@@ -7,6 +7,8 @@ struct ChladniPlateSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                SampleUISettingsSection()
+
                 Section("Resonance") {
                     ShaderSliderRow(
                         title: "Speed",

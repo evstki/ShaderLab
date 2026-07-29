@@ -7,6 +7,8 @@ struct ChromeMatterSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                SampleUISettingsSection()
+
                 Section("Sculpture") {
                     ShaderSliderRow(
                         title: "Speed",

@@ -7,6 +7,8 @@ struct GlassOrbitSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                SampleUISettingsSection()
+
                 Section("Geometry") {
                     ShaderSliderRow(
                         title: "Speed",

@@ -7,6 +7,8 @@ struct SupershapeSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                SampleUISettingsSection()
+
                 Section("Superformula") {
                     ShaderSliderRow(
                         title: "Speed",

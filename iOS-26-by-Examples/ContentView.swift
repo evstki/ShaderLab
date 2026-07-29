@@ -34,48 +34,51 @@ struct ContentView: View {
             .navigationTitle("Shaders")
             .navigationSubtitle("Explore and tweak")
             .navigationDestination(for: ShaderDestination.self) { destination in
-                switch destination {
-                case .waveBlur:
-                    WaveExplorerView()
-                case .ditherField:
-                    DitherExplorerView()
-                case .reactionGarden:
-                    ReactionExplorerView()
-                case .glassOrbit:
-                    GlassOrbitExplorerView()
-                case .signalRibbons:
-                    SignalRibbonsExplorerView()
-                case .cellularTides:
-                    CellularTidesExplorerView()
-                case .juliaBloom:
-                    JuliaBloomExplorerView()
-                case .particleFlow:
-                    ParticleFlowExplorerView()
-                case .chromaticHalftone:
-                    ChromaticHalftoneExplorerView()
-                case .chladniPlate:
-                    ChladniPlateExplorerView()
-                case .magneticFlux:
-                    MagneticFluxExplorerView()
-                case .chromeMatter:
-                    ChromeMatterExplorerView()
-                case .kaleidoscope:
-                    KaleidoscopeExplorerView()
-                case .moireLens:
-                    MoireLensExplorerView()
-                case .eventHorizon:
-                    EventHorizonExplorerView()
-                case .quasicrystal:
-                    QuasicrystalExplorerView()
-                case .supershape:
-                    SupershapeExplorerView()
-                case .oilSlick:
-                    OilSlickExplorerView()
-                case .neonFold:
-                    NeonFoldExplorerView()
-                case .borderBeam:
-                    BorderBeamExplorerView()
+                Group {
+                    switch destination {
+                    case .waveBlur:
+                        WaveExplorerView()
+                    case .ditherField:
+                        DitherExplorerView()
+                    case .reactionGarden:
+                        ReactionExplorerView()
+                    case .glassOrbit:
+                        GlassOrbitExplorerView()
+                    case .signalRibbons:
+                        SignalRibbonsExplorerView()
+                    case .cellularTides:
+                        CellularTidesExplorerView()
+                    case .juliaBloom:
+                        JuliaBloomExplorerView()
+                    case .particleFlow:
+                        ParticleFlowExplorerView()
+                    case .chromaticHalftone:
+                        ChromaticHalftoneExplorerView()
+                    case .chladniPlate:
+                        ChladniPlateExplorerView()
+                    case .magneticFlux:
+                        MagneticFluxExplorerView()
+                    case .chromeMatter:
+                        ChromeMatterExplorerView()
+                    case .kaleidoscope:
+                        KaleidoscopeExplorerView()
+                    case .moireLens:
+                        MoireLensExplorerView()
+                    case .eventHorizon:
+                        EventHorizonExplorerView()
+                    case .quasicrystal:
+                        QuasicrystalExplorerView()
+                    case .supershape:
+                        SupershapeExplorerView()
+                    case .oilSlick:
+                        OilSlickExplorerView()
+                    case .neonFold:
+                        NeonFoldExplorerView()
+                    case .borderBeam:
+                        BorderBeamExplorerView()
+                    }
                 }
+                .sampleUIOverlay()
             }
         }
     }

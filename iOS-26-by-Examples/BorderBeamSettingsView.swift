@@ -8,6 +8,8 @@ struct BorderBeamSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                SampleUISettingsSection()
+
                 Section("Source") {
                     Toggle(
                         "Package Defaults",

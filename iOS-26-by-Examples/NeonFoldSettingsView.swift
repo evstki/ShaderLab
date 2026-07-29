@@ -7,6 +7,8 @@ struct NeonFoldSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                SampleUISettingsSection()
+
                 Section("Tunnel") {
                     ShaderSliderRow(
                         title: "Speed",

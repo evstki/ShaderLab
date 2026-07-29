@@ -7,6 +7,8 @@ struct CellularTidesSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                SampleUISettingsSection()
+
                 Section("Cells") {
                     ShaderSliderRow(
                         title: "Speed",

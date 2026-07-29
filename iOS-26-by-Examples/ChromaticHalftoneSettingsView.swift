@@ -7,6 +7,8 @@ struct ChromaticHalftoneSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                SampleUISettingsSection()
+
                 Section("Field") {
                     ShaderSliderRow(
                         title: "Speed",

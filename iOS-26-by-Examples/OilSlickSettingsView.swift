@@ -7,6 +7,8 @@ struct OilSlickSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                SampleUISettingsSection()
+
                 Section("Thin Film") {
                     ShaderSliderRow(
                         title: "Speed",

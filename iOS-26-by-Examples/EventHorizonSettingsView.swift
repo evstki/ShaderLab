@@ -7,6 +7,8 @@ struct EventHorizonSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                SampleUISettingsSection()
+
                 Section("Spacetime") {
                     ShaderSliderRow(
                         title: "Speed",

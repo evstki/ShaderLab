@@ -7,6 +7,8 @@ struct MoireLensSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                SampleUISettingsSection()
+
                 Section("Screens") {
                     ShaderSliderRow(
                         title: "Speed",

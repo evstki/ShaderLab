@@ -7,6 +7,8 @@ struct WaveSettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                SampleUISettingsSection()
+
                 Section("Colors") {
                     ColorPicker(
                         "Top Leading",
