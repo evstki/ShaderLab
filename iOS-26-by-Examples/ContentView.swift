@@ -24,6 +24,10 @@ private enum ShaderDestination: String, CaseIterable, Identifiable, Hashable {
     case lineBeam = "Line Beam"
 
     var id: String { rawValue }
+
+    var sampleUIStyle: SampleUIStyle {
+        self == .ditherField ? .inverted : .standard
+    }
 }
 
 struct ContentView: View {
@@ -81,7 +85,7 @@ struct ContentView: View {
                         LineBeamExplorerView()
                     }
                 }
-                .sampleUIOverlay()
+                .sampleUIOverlay(style: destination.sampleUIStyle)
             }
         }
     }

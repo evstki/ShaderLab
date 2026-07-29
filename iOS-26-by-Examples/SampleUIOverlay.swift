@@ -4,6 +4,32 @@ enum SampleUIPreference {
     static let key = "showsSampleUI"
 }
 
+enum SampleUIStyle {
+    case standard
+    case inverted
+
+    var foreground: Color {
+        switch self {
+        case .standard: .white
+        case .inverted: .black
+        }
+    }
+
+    var buttonBackground: Color {
+        switch self {
+        case .standard: .white
+        case .inverted: .black
+        }
+    }
+
+    var buttonForeground: Color {
+        switch self {
+        case .standard: .black
+        case .inverted: .white
+        }
+    }
+}
+
 struct SampleUISettingsSection: View {
     @AppStorage(SampleUIPreference.key) private var showsSampleUI = false
 
@@ -21,6 +47,8 @@ struct SampleUISettingsSection: View {
 }
 
 struct SampleUIOverlay: View {
+    var style: SampleUIStyle = .standard
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 180)
@@ -49,22 +77,23 @@ struct SampleUIOverlay: View {
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
             .controlSize(.large)
-            .tint(.white)
-            .foregroundStyle(.black)
+            .tint(style.buttonBackground)
+            .foregroundStyle(style.buttonForeground)
             .padding(.bottom, 18)
 
             HStack(spacing: 4) {
                 Text("Already planning with us?")
-                    .foregroundStyle(.white.opacity(0.65))
+                    .foregroundStyle(style.foreground.opacity(0.65))
 
                 Button("Sign in") {
                 }
                 .buttonStyle(.plain)
                 .fontWeight(.semibold)
+                .foregroundStyle(style.foreground)
             }
             .font(.subheadline)
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(style.foreground)
         .padding(.horizontal, 28)
         .padding(.bottom, 52)
         .accessibilityElement(children: .contain)
@@ -76,11 +105,11 @@ struct SampleUIOverlay: View {
                 .frame(width: 44, height: 5)
 
             Capsule()
-                .fill(.white.opacity(0.46))
+                .fill(style.foreground.opacity(0.46))
                 .frame(width: 24, height: 5)
 
             Capsule()
-                .fill(.white.opacity(0.46))
+                .fill(style.foreground.opacity(0.46))
                 .frame(width: 24, height: 5)
         }
         .accessibilityHidden(true)
@@ -89,20 +118,21 @@ struct SampleUIOverlay: View {
 
 private struct SampleUIOverlayModifier: ViewModifier {
     @AppStorage(SampleUIPreference.key) private var showsSampleUI = false
+    let style: SampleUIStyle
 
     func body(content: Content) -> some View {
         content
             .overlay {
                 if showsSampleUI {
-                    SampleUIOverlay()
+                    SampleUIOverlay(style: style)
                 }
             }
     }
 }
 
 extension View {
-    func sampleUIOverlay() -> some View {
-        modifier(SampleUIOverlayModifier())
+    func sampleUIOverlay(style: SampleUIStyle = .standard) -> some View {
+        modifier(SampleUIOverlayModifier(style: style))
     }
 }
 
