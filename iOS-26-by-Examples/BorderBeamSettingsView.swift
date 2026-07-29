@@ -23,6 +23,12 @@ struct BorderBeamSettingsView: View {
                         Text("Mono").tag(BeamColorVariant.mono)
                     }
 
+                    Picker("Splash Density", selection: $configuration.splashCount) {
+                        Text("Low").tag(4)
+                        Text("Medium").tag(6)
+                        Text("High").tag(8)
+                    }
+
                     Toggle("Animation", isOn: $configuration.isActive)
                     Toggle("Static Colors", isOn: $configuration.staticColors)
                 }
@@ -65,6 +71,14 @@ struct BorderBeamSettingsView: View {
                         value: $configuration.saturation,
                         range: 0.5...2.2,
                         step: 0.05
+                    )
+                    ShaderSliderRow(
+                        title: "Glow Blur",
+                        value: $configuration.glowBlur,
+                        range: 2...20,
+                        step: 0.5,
+                        digits: 1,
+                        suffix: " pt"
                     )
                     ShaderSliderRow(
                         title: "Screen Radius",
