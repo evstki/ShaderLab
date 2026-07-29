@@ -8,22 +8,26 @@ struct BorderBeamShaderView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let cardWidth = min(proxy.size.width - 40, 348)
+            let screenRadius = displayCornerRadius(for: proxy.size)
+            let cardRadius = max(
+                screenRadius + configuration.cornerRadiusOffset,
+                0
+            )
 
             ZStack {
                 Color.black
 
-                beamCard(width: cardWidth)
-                .accessibilityHidden(true)
+                beamCard(size: proxy.size, radius: cardRadius)
+                    .accessibilityHidden(true)
             }
         }
     }
 
     @ViewBuilder
-    private func beamCard(width: CGFloat) -> some View {
+    private func beamCard(size: CGSize, radius: CGFloat) -> some View {
         if configuration.usesPackageDefaults, !reduceMotion {
-            BorderBeam(size: .md) {
-                card(width: width, radius: 16)
+            BorderBeam(size: .md, borderRadius: radius) {
+                card(size: size, radius: radius)
             }
         } else {
             BorderBeam(
@@ -33,25 +37,32 @@ struct BorderBeamShaderView: View {
                 staticColors: configuration.staticColors || reduceMotion,
                 duration: reduceMotion ? .infinity : configuration.duration,
                 active: configuration.isActive,
-                borderRadius: configuration.borderRadius,
+                borderRadius: radius,
                 brightness: configuration.brightness,
                 saturation: configuration.saturation,
                 hueRange: configuration.hueRange,
                 strength: configuration.strength
             ) {
-                card(width: width, radius: configuration.borderRadius)
+                card(size: size, radius: radius)
             }
         }
     }
 
-    private func card(width: CGFloat, radius: Double) -> some View {
+    private func card(size: CGSize, radius: CGFloat) -> some View {
         RoundedRectangle(cornerRadius: radius, style: .continuous)
             .fill(Color(white: 0.094))
             .overlay {
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .strokeBorder(Color(white: 0.22), lineWidth: 1)
             }
-            .frame(width: width, height: 122)
+            .frame(width: size.width, height: size.height)
+    }
+
+    private func displayCornerRadius(for size: CGSize) -> CGFloat {
+        let shortEdge = min(size.width, size.height)
+
+        // iPhone 16e display mask: 202.3867 px on a 1170 px short edge.
+        return shortEdge * (202.3867 / 1170)
     }
 }
 

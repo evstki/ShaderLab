@@ -14,7 +14,7 @@ struct BorderBeamSettingsView: View {
                         isOn: $configuration.usesPackageDefaults
                     )
 
-                    Text("Uses BorderBeam(size: .md) without visual overrides.")
+                    Text("Uses the original beam defaults on the iPhone-sized canvas.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -80,9 +80,9 @@ struct BorderBeamSettingsView: View {
                         step: 0.05
                     )
                     ShaderSliderRow(
-                        title: "Corner Radius",
-                        value: $configuration.borderRadius,
-                        range: 12...48,
+                        title: "Corner Offset",
+                        value: $configuration.cornerRadiusOffset,
+                        range: -24...24,
                         step: 1,
                         digits: 0,
                         suffix: " pt"

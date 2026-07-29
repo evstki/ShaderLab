@@ -5,7 +5,7 @@ struct BorderBeamConfiguration {
     var size: BeamSize
     var colorVariant: BeamColorVariant
     var duration: Double
-    var borderRadius: Double
+    var cornerRadiusOffset: Double
     var brightness: Double
     var saturation: Double
     var hueRange: Double
@@ -18,7 +18,7 @@ struct BorderBeamConfiguration {
         size: .md,
         colorVariant: .colorful,
         duration: 1.96,
-        borderRadius: 16,
+        cornerRadiusOffset: 0,
         brightness: 1.3,
         saturation: 1.2,
         hueRange: 30,
