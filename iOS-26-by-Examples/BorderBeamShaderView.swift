@@ -8,7 +8,8 @@ struct BorderBeamShaderView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let screenRadius = displayCornerRadius(for: proxy.size)
+            let screenRadius = proxy.resolvedContainerCornerRadius
+                ?? fallbackCornerRadius(for: proxy.size)
             let beamInset: CGFloat = 1
             let beamSize = CGSize(
                 width: max(proxy.size.width - beamInset * 2, 1),
@@ -25,6 +26,7 @@ struct BorderBeamShaderView: View {
                 Color(white: 0.094)
 
                 beamCard(size: beamSize, radius: beamRadius)
+                    .clipShape(ConcentricRectangle())
                     .accessibilityHidden(true)
             }
         }
@@ -60,11 +62,8 @@ struct BorderBeamShaderView: View {
             .frame(width: size.width, height: size.height)
     }
 
-    private func displayCornerRadius(for size: CGSize) -> CGFloat {
-        let shortEdge = min(size.width, size.height)
-
-        // iPhone 16e display mask: 202.3867 px on a 1170 px short edge.
-        return shortEdge * (202.3867 / 1170)
+    private func fallbackCornerRadius(for size: CGSize) -> CGFloat {
+        min(size.width, size.height) * 0.17
     }
 }
 
