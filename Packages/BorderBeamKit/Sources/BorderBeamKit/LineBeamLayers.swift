@@ -139,6 +139,7 @@ struct LineBeamLayers: View {
     ) -> some View {
         let base = fade * config.strength
         let perimeter = roundedPerimeter(for: size)
+        let widthScale = perimeterWidthScale(for: perimeter)
         let head = wrappedFraction(values.x)
 
         ZStack {
@@ -146,7 +147,12 @@ struct LineBeamLayers: View {
                 size: size,
                 geomKind: 1,
                 edgeMaskPx: config.spec.rotate.innerEdgeMaskPx,
-                blobs: perimeterInnerBlobs(values: values, head: head, perimeter: perimeter),
+                blobs: perimeterInnerBlobs(
+                    values: values,
+                    head: head,
+                    perimeter: perimeter,
+                    widthScale: widthScale
+                ),
                 matrix: matrix,
                 opacity: base * config.themeConfig.innerOpacity
             )
@@ -155,7 +161,12 @@ struct LineBeamLayers: View {
                 size: size,
                 geomKind: 0,
                 edgeMaskPx: 0,
-                blobs: perimeterStrokeBlobs(values: values, head: head, perimeter: perimeter),
+                blobs: perimeterStrokeBlobs(
+                    values: values,
+                    head: head,
+                    perimeter: perimeter,
+                    widthScale: widthScale
+                ),
                 matrix: matrix,
                 opacity: base * config.themeConfig.strokeOpacity
             )
@@ -167,7 +178,8 @@ struct LineBeamLayers: View {
                 blobs: perimeterBloomBlobs(
                     values: values,
                     head: head,
-                    perimeter: perimeter
+                    perimeter: perimeter,
+                    widthScale: widthScale
                 ),
                 matrix: bloomMatrix,
                 opacity: base * config.themeConfig.bloomOpacity
@@ -237,7 +249,8 @@ struct LineBeamLayers: View {
     private func perimeterStrokeBlobs(
         values: BeamAnimation.LineFrameValues,
         head: Double,
-        perimeter: Double
+        perimeter: Double,
+        widthScale: Double
     ) -> [Float] {
         var blobs: [Float] = []
 
@@ -253,7 +266,7 @@ struct LineBeamLayers: View {
                 )
             }
             blobs += BlobEncoder.stops(
-                rx: highlight.w * values.w,
+                rx: highlight.w * values.w * widthScale,
                 ry: highlight.h * values.h,
                 cx: head,
                 cy: -highlight.yOffset,
@@ -264,9 +277,9 @@ struct LineBeamLayers: View {
         for blob in config.spec.palettes.line[config.variant.rawValue]![config.theme]! {
             guard let color = BeamRGBA(css: blob.color) else { continue }
             blobs += BlobEncoder.simple(
-                rx: blob.sizeW * values.w,
+                rx: blob.sizeW * values.w * widthScale,
                 ry: blob.sizeH * values.h,
-                cx: wrappedFraction(head + blob.offsetX / perimeter),
+                cx: wrappedFraction(head + blob.offsetX * widthScale / perimeter),
                 cy: -blob.offsetY,
                 color: color
             )
@@ -278,16 +291,17 @@ struct LineBeamLayers: View {
     private func perimeterInnerBlobs(
         values: BeamAnimation.LineFrameValues,
         head: Double,
-        perimeter: Double
+        perimeter: Double,
+        widthScale: Double
     ) -> [Float] {
         var blobs: [Float] = []
 
         for blob in config.spec.palettes.lineInner[config.variant.rawValue]! {
             guard let color = BeamRGBA(css: blob.color) else { continue }
             blobs += BlobEncoder.simple(
-                rx: blob.sizeW * values.w,
+                rx: blob.sizeW * values.w * widthScale,
                 ry: blob.sizeH * values.h,
-                cx: wrappedFraction(head + blob.offsetX / perimeter),
+                cx: wrappedFraction(head + blob.offsetX * widthScale / perimeter),
                 cy: abs(blob.offsetY),
                 color: color
             )
@@ -299,18 +313,21 @@ struct LineBeamLayers: View {
     private func perimeterBloomBlobs(
         values: BeamAnimation.LineFrameValues,
         head: Double,
-        perimeter: Double
+        perimeter: Double,
+        widthScale: Double
     ) -> [Float] {
         var blobs: [Float] = []
         let gradients = config.spec.line.bloomGradients[config.variant.rawValue]![config.theme]!
-        let visibleSpan = config.spec.line.bloomMaskEllipse.w * values.w * 2
+        let visibleSpan = config.spec.line.bloomMaskEllipse.w * values.w * 2 * widthScale
 
         for gradient in gradients {
             let center = gradient.xPct.map {
                 wrappedFraction(head + ($0 / 100 - 0.5) * visibleSpan / perimeter)
             } ?? head
             blobs += BlobEncoder.stops(
-                rx: gradient.w.base * BeamAnimation.multValue(gradient.w.mult, values),
+                rx: gradient.w.base
+                    * BeamAnimation.multValue(gradient.w.mult, values)
+                    * widthScale,
                 ry: gradient.h.base * BeamAnimation.multValue(gradient.h.mult, values),
                 cx: center,
                 cy: -gradient.yOffPx,
@@ -319,6 +336,14 @@ struct LineBeamLayers: View {
         }
 
         return blobs
+    }
+
+    /// Expands the compact web line cluster into a continuous perimeter ring.
+    /// The source cluster is roughly 150 points wide. Ten times is the lower
+    /// bound requested by the demo; larger screens scale further so the ring
+    /// stays closed instead of reopening at the point opposite the beam head.
+    private func perimeterWidthScale(for perimeter: Double) -> Double {
+        max(10, perimeter / 150)
     }
 
     private func roundedPerimeter(for size: CGSize) -> Double {
