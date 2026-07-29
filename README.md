@@ -41,9 +41,8 @@ and a package-backed animated beam that follows the device screen edge.
 - Touch interaction where it fits, plus live controls for every experiment
 - Reduce Motion support for timeline-driven shaders
 - Color dithering on SwiftUI shader output to reduce visible gradient banding
-- `BorderBeamKit` 1.4.0 SwiftUI and Metal core, sourced from
-  [border-beam](https://github.com/Jakubantalik/border-beam), paired with a
-  native `Canvas` glow field for dense device-edge color
+- `BorderBeamKit` 1.4.0 SwiftUI and Metal port, sourced from
+  [border-beam](https://github.com/Jakubantalik/border-beam)
 
 ## Requirements
 

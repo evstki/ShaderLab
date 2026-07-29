@@ -9,8 +9,6 @@ struct BorderBeamConfiguration {
     var saturation: Double
     var hueRange: Double
     var strength: Double
-    var splashCount: Int
-    var glowBlur: Double
     var staticColors: Bool
     var isActive: Bool
 
@@ -23,8 +21,6 @@ struct BorderBeamConfiguration {
         saturation: 1.55,
         hueRange: 36,
         strength: 1,
-        splashCount: 8,
-        glowBlur: 16,
         staticColors: false,
         isActive: true
     )
