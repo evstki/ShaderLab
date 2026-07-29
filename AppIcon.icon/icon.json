@@ -6,10 +6,10 @@
     {
       "layers" : [
         {
-          "image-name" : "ios-26-badge-icon.png",
-          "name" : "ios-26-badge-icon",
+          "image-name" : "shader-prism-icon.png",
+          "name" : "shader-prism-icon",
           "position" : {
-            "scale" : 2.57,
+            "scale" : 1,
             "translation-in-points" : [
               0,
               0
@@ -19,11 +19,11 @@
       ],
       "shadow" : {
         "kind" : "neutral",
-        "opacity" : 0.5
+        "opacity" : 0
       },
       "translucency" : {
-        "enabled" : true,
-        "value" : 0.5
+        "enabled" : false,
+        "value" : 0
       }
     }
   ],
