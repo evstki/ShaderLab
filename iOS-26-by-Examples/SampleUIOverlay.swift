@@ -50,33 +50,36 @@ struct SampleUIOverlay: View {
     var style: SampleUIStyle = .standard
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .center, spacing: 0) {
             Spacer(minLength: 180)
 
-            Text("Hello, Maya")
-                .font(.headline)
-                .padding(.bottom, 14)
-
             Text("Find Your\nNext Adventure")
-                .font(.system(size: 48, weight: .regular, design: .serif))
-                .tracking(-1.2)
-                .lineSpacing(-4)
+                .font(.custom("Satoshi-Bold", size: 48, relativeTo: .largeTitle))
+                .tracking(-1.6)
+                .lineSpacing(-3)
+                .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.72)
                 .lineLimit(2)
-                .padding(.bottom, 24)
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, 16)
 
-            pageIndicator
+            Text("Curated escapes and hidden places, chosen for your next unforgettable trip.")
+                .font(.custom("Satoshi-Regular", size: 17, relativeTo: .body))
+                .multilineTextAlignment(.center)
+                .foregroundStyle(style.foreground.opacity(0.72))
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 330)
                 .padding(.bottom, 32)
 
             Button {
             } label: {
                 Text("Start Exploring")
-                    .font(.headline)
+                    .font(.custom("Satoshi-Bold", size: 17, relativeTo: .headline))
                     .frame(maxWidth: .infinity)
+                    .frame(minHeight: 62)
             }
             .buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
-            .controlSize(.large)
             .tint(style.buttonBackground)
             .foregroundStyle(style.buttonForeground)
             .padding(.bottom, 18)
@@ -88,31 +91,17 @@ struct SampleUIOverlay: View {
                 Button("Sign in") {
                 }
                 .buttonStyle(.plain)
-                .fontWeight(.semibold)
+                .font(.custom("Satoshi-Medium", size: 15, relativeTo: .subheadline))
                 .foregroundStyle(style.foreground)
             }
-            .font(.subheadline)
+            .font(.custom("Satoshi-Regular", size: 15, relativeTo: .subheadline))
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
         }
         .foregroundStyle(style.foreground)
         .padding(.horizontal, 28)
         .padding(.bottom, 52)
         .accessibilityElement(children: .contain)
-    }
-
-    private var pageIndicator: some View {
-        HStack(spacing: 6) {
-            Capsule()
-                .frame(width: 44, height: 5)
-
-            Capsule()
-                .fill(style.foreground.opacity(0.46))
-                .frame(width: 24, height: 5)
-
-            Capsule()
-                .fill(style.foreground.opacity(0.46))
-                .frame(width: 24, height: 5)
-        }
-        .accessibilityHidden(true)
     }
 }
 

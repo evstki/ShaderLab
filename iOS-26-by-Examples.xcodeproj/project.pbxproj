@@ -67,6 +67,7 @@
 				0642B4D32E13EAF20047B6E0 /* Sources */,
 				0642B4D42E13EAF20047B6E0 /* Frameworks */,
 				0642B4D52E13EAF20047B6E0 /* Resources */,
+				5A7058415A7058415A705841 /* Install Satoshi Fonts */,
 			);
 			buildRules = (
 			);
@@ -130,6 +131,32 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		5A7058415A7058415A705841 /* Install Satoshi Fonts */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/Scripts/install-satoshi-fonts.sh",
+			);
+			name = "Install Satoshi Fonts";
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Satoshi.zip",
+				"$(DERIVED_FILE_DIR)/Satoshi/Satoshi-Regular.otf",
+				"$(DERIVED_FILE_DIR)/Satoshi/Satoshi-Medium.otf",
+				"$(DERIVED_FILE_DIR)/Satoshi/Satoshi-Bold.otf",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Satoshi-Regular.otf",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Satoshi-Medium.otf",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/Satoshi-Bold.otf",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${SRCROOT}/Scripts/install-satoshi-fonts.sh\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		0642B4D32E13EAF20047B6E0 /* Sources */ = {
