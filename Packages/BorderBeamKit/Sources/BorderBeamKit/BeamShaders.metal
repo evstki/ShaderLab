@@ -42,6 +42,23 @@ static float stopsAlpha(device const float *stops, int floatCount, float t) {
     return stops[2 * (n - 1) + 1];
 }
 
+// Repeats a conic stop pattern evenly around the turn without adding another
+// SwiftUI layer or Metal pass. `count == 1` preserves the original rendering.
+static float repeatedStopsAlpha(
+    device const float *stops,
+    int floatCount,
+    float t,
+    int count
+) {
+    float alpha = 0.0;
+    int safeCount = max(count, 1);
+    for (int i = 0; i < safeCount; i++) {
+        float offset = float(i) / float(safeCount);
+        alpha = max(alpha, stopsAlpha(stops, floatCount, fract(t - offset)));
+    }
+    return alpha;
+}
+
 // CSS conic angle fraction (0 at top, clockwise) for a y-down coordinate space.
 static float conicFraction(float2 p, float2 center) {
     float2 d = p - center;
@@ -70,6 +87,7 @@ static float4 srcOver(float4 src, float4 dst) {
     half4 inColor,
     float2 size,
     float beamAngle,        // fraction of a full turn, 0..1
+    float beamCount,
     float cornerRadius,
     float borderWidth,
     float layerKind,
@@ -106,7 +124,7 @@ static float4 srcOver(float4 src, float4 dst) {
     float mask = 1.0;
     if (maskCount > 0) {
         float t = fract(conicFraction(position, center) - beamAngle);
-        mask = stopsAlpha(maskStops, maskCount, t);
+        mask = repeatedStopsAlpha(maskStops, maskCount, t, int(beamCount));
     }
 
     // Inner layer: edge fade — union (mask add) of vertical + horizontal
@@ -138,7 +156,7 @@ static float4 srcOver(float4 src, float4 dst) {
     // Conic gradient on top (white beam highlight, or the bloom ring pattern).
     if (bgCount > 0) {
         float t = fract(conicFraction(position, center) - beamAngle);
-        float a = stopsAlpha(bg, bgCount, t);
+        float a = repeatedStopsAlpha(bg, bgCount, t, int(beamCount));
         float3 rgb = (bgIsBlack > 0.5) ? float3(0.0) : float3(1.0);
         acc = srcOver(float4(rgb * a, a), acc);
     }

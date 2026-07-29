@@ -53,18 +53,23 @@ struct RotateBeamConfig {
     }
 
     /// Stroke-layer blobs (::after color gradients).
-    var strokeBlobs: [Float] {
+    func strokeBlobs(in viewport: CGSize) -> [Float] {
+        let scale = adaptiveBlobScale(for: viewport)
+
         switch size {
         case .sm:
             return blobFloats(spec.palettes.small[variant.rawValue]!.border)
         default:
-            return blobFloats(spec.palettes.border[variant.rawValue]!.border)
+            return blobFloats(
+                spec.palettes.border[variant.rawValue]!.border,
+                sizeScale: scale
+            )
         }
     }
 
     /// Inner-layer blobs (::before). `sm` has a dedicated palette; `md` derives
     /// from the border palette (size × 0.9, alpha 0.45 / 0.225 for mono).
-    var innerBlobs: [Float] {
+    func innerBlobs(in viewport: CGSize) -> [Float] {
         switch size {
         case .sm:
             return blobFloats(spec.palettes.small[variant.rawValue]!.inner)
@@ -73,10 +78,27 @@ struct RotateBeamConfig {
             let alpha = variant == .mono ? d.monoAlpha : d.alpha
             return blobFloats(
                 spec.palettes.border[variant.rawValue]!.border,
-                sizeScale: d.sizeScale,
+                sizeScale: d.sizeScale * adaptiveBlobScale(for: viewport),
                 alphaOverride: alpha
             )
         }
+    }
+
+    /// The source palette is authored for the package demo's 348 × 122 card.
+    /// Scale fixed-pixel blob radii with perimeter growth so larger surfaces
+    /// retain the same proportion of colored edge instead of sparse hotspots.
+    func adaptiveBlobScale(for viewport: CGSize) -> Double {
+        guard size == .md else { return 1 }
+
+        let referencePerimeter = 2 * (348.0 + 122.0)
+        let viewportPerimeter = 2 * (viewport.width + viewport.height)
+        return min(max(viewportPerimeter / referencePerimeter, 1), 3)
+    }
+
+    /// Large surfaces get a second, opposite beam head so the longer path
+    /// doesn't create prolonged dark intervals between color passes.
+    func adaptiveBeamCount(for viewport: CGSize) -> Int {
+        adaptiveBlobScale(for: viewport) >= 2 ? 2 : 1
     }
 
     // ── Conic stop arrays ([pos 0…1, alpha] pairs, flattened) ──
@@ -155,7 +177,7 @@ struct RotateBeamLayers: View {
                     angle: angle,
                     kind: 1,
                     edgeMaskPx: config.size == .md ? config.spec.rotate.innerEdgeMaskPx : 0,
-                    blobs: config.innerBlobs,
+                    blobs: config.innerBlobs(in: size),
                     bg: [],
                     bgIsBlack: false,
                     maskStops: config.size == .sm ? config.smallMaskStops : config.beamMaskStops,
@@ -172,7 +194,7 @@ struct RotateBeamLayers: View {
                     angle: angle,
                     kind: 0,
                     edgeMaskPx: 0,
-                    blobs: config.strokeBlobs,
+                    blobs: config.strokeBlobs(in: size),
                     bg: config.whiteGradientStops,
                     bgIsBlack: !config.isDark,
                     maskStops: config.beamMaskStops,
@@ -220,6 +242,7 @@ struct RotateBeamLayers: View {
         let shader = ShaderLibrary.bundle(.module).beamRotateLayer(
             .float2(size),
             .float(angle),
+            .float(Float(config.adaptiveBeamCount(for: size))),
             .float(config.radius),
             .float(config.borderWidth),
             .float(kind),

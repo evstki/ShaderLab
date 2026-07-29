@@ -100,4 +100,39 @@ import Testing
             #expect(abs(a - b) < 1e-5)
         }
     }
+
+    @Test func rotateBeamAdaptsToLargePerimeters() {
+        let md = RotateBeamConfig(
+            size: .md,
+            variant: .colorful,
+            theme: "dark",
+            staticColors: false,
+            duration: 1.96,
+            borderRadius: nil,
+            brightness: nil,
+            saturation: nil,
+            hueRange: 30,
+            strength: 1
+        )
+        let sm = RotateBeamConfig(
+            size: .sm,
+            variant: .colorful,
+            theme: "dark",
+            staticColors: false,
+            duration: 1.96,
+            borderRadius: nil,
+            brightness: nil,
+            saturation: nil,
+            hueRange: 30,
+            strength: 1
+        )
+
+        #expect(md.adaptiveBlobScale(for: CGSize(width: 348, height: 122)) == 1)
+        #expect(abs(md.adaptiveBlobScale(for: CGSize(width: 390, height: 844)) - 2.6255) < 0.001)
+        #expect(md.adaptiveBlobScale(for: CGSize(width: 2_000, height: 2_000)) == 3)
+        #expect(sm.adaptiveBlobScale(for: CGSize(width: 390, height: 844)) == 1)
+        #expect(md.adaptiveBeamCount(for: CGSize(width: 348, height: 122)) == 1)
+        #expect(md.adaptiveBeamCount(for: CGSize(width: 390, height: 844)) == 2)
+        #expect(sm.adaptiveBeamCount(for: CGSize(width: 390, height: 844)) == 1)
+    }
 }
