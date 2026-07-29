@@ -134,5 +134,11 @@ import Testing
         #expect(md.adaptiveBeamCount(for: CGSize(width: 348, height: 122)) == 1)
         #expect(md.adaptiveBeamCount(for: CGSize(width: 390, height: 844)) == 2)
         #expect(sm.adaptiveBeamCount(for: CGSize(width: 390, height: 844)) == 1)
+        #expect(md.usesPerimeterBlobs(for: CGSize(width: 348, height: 122)) == false)
+        #expect(md.usesPerimeterBlobs(for: CGSize(width: 390, height: 844)))
+        #expect(md.strokeBlobs(in: CGSize(width: 348, height: 122)).count / 8 == 9)
+        #expect(md.strokeBlobs(in: CGSize(width: 390, height: 844)).count / 8 == 18)
+        #expect(md.blobHuePhase(at: 0) == 0)
+        #expect(md.blobHuePhase(at: 4) == 0.5)
     }
 }

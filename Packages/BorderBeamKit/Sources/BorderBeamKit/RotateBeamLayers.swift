@@ -52,6 +52,49 @@ struct RotateBeamConfig {
         }
     }
 
+    /// Encodes two copies of every authored blob as rounded-perimeter spans.
+    /// Record layout remains eight floats:
+    /// [halfLengthPx, 0, pathFraction, hueSeed, r, g, b, alpha].
+    private func perimeterBlobFloats(
+        _ blobs: [BeamSpec.GradientBlob],
+        viewport: CGSize,
+        sizeScale: Double,
+        alphaOverride: Double? = nil
+    ) -> [Float] {
+        let outputCount = blobs.count * 2
+
+        return blobs.enumerated().flatMap { index, blob -> [Float] in
+            guard let color = BeamRGBA(css: blob.color) else { return [] }
+
+            let position = parsePercentPair(blob.pos)
+            let radii = parsePixelPair(blob.size)
+            let projection = perimeterProjection(
+                of: position,
+                in: viewport,
+                radius: radius
+            )
+            let tangentRadius: Double = projection.isCorner
+                ? max(radii.width, radii.height)
+                : projection.isHorizontal ? radii.width : radii.height
+            let halfLength = (tangentRadius * sizeScale).rounded()
+
+            return (0..<2).flatMap { copy -> [Float] in
+                let outputIndex = index * 2 + copy
+                let offset = Double(copy) / Double(outputCount)
+                let pathFraction = (projection.fraction + offset)
+                    .truncatingRemainder(dividingBy: 1)
+                let hueSeed = Double(outputIndex) / Double(outputCount)
+
+                return [
+                    Float(halfLength), 0,
+                    Float(pathFraction), Float(hueSeed),
+                    Float(color.r), Float(color.g), Float(color.b),
+                    Float(alphaOverride ?? color.a),
+                ]
+            }
+        }
+    }
+
     /// Stroke-layer blobs (::after color gradients).
     func strokeBlobs(in viewport: CGSize) -> [Float] {
         let scale = adaptiveBlobScale(for: viewport)
@@ -60,6 +103,13 @@ struct RotateBeamConfig {
         case .sm:
             return blobFloats(spec.palettes.small[variant.rawValue]!.border)
         default:
+            if usesPerimeterBlobs(for: viewport) {
+                return perimeterBlobFloats(
+                    spec.palettes.border[variant.rawValue]!.border,
+                    viewport: viewport,
+                    sizeScale: scale
+                )
+            }
             return blobFloats(
                 spec.palettes.border[variant.rawValue]!.border,
                 sizeScale: scale
@@ -76,6 +126,14 @@ struct RotateBeamConfig {
         default:
             let d = spec.rotate.innerGradientDerivation
             let alpha = variant == .mono ? d.monoAlpha : d.alpha
+            if usesPerimeterBlobs(for: viewport) {
+                return perimeterBlobFloats(
+                    spec.palettes.border[variant.rawValue]!.border,
+                    viewport: viewport,
+                    sizeScale: d.sizeScale * adaptiveBlobScale(for: viewport),
+                    alphaOverride: alpha
+                )
+            }
             return blobFloats(
                 spec.palettes.border[variant.rawValue]!.border,
                 sizeScale: d.sizeScale * adaptiveBlobScale(for: viewport),
@@ -99,6 +157,100 @@ struct RotateBeamConfig {
     /// doesn't create prolonged dark intervals between color passes.
     func adaptiveBeamCount(for viewport: CGSize) -> Int {
         adaptiveBlobScale(for: viewport) >= 2 ? 2 : 1
+    }
+
+    func usesPerimeterBlobs(for viewport: CGSize) -> Bool {
+        size == .md && adaptiveBlobScale(for: viewport) >= 2
+    }
+
+    private func perimeterProjection(
+        of normalizedPosition: CGPoint,
+        in viewport: CGSize,
+        radius: Double
+    ) -> (fraction: Double, isHorizontal: Bool, isCorner: Bool) {
+        let width = Double(viewport.width)
+        let height = Double(viewport.height)
+        let r = min(max(radius, 0), min(width, height) / 2)
+        let x = Double(normalizedPosition.x) * width
+        let y = Double(normalizedPosition.y) * height
+        let horizontal = max(width - 2 * r, 0)
+        let vertical = max(height - 2 * r, 0)
+        let arc = .pi * r / 2
+        let perimeter = max(2 * (horizontal + vertical) + 4 * arc, 1)
+        let topEnd = horizontal
+        let topRightEnd = topEnd + arc
+        let rightEnd = topRightEnd + vertical
+        let bottomRightEnd = rightEnd + arc
+        let bottomEnd = bottomRightEnd + horizontal
+        let bottomLeftEnd = bottomEnd + arc
+        let leftEnd = bottomLeftEnd + vertical
+
+        let distance: Double
+        let isHorizontal: Bool
+        let isCorner: Bool
+
+        if x > width - r, y < r {
+            let angle = min(
+                max(atan2(y - r, x - (width - r)), -.pi / 2),
+                0
+            )
+            distance = topEnd + (angle + .pi / 2) * r
+            isHorizontal = false
+            isCorner = true
+        } else if x > width - r, y > height - r {
+            let angle = min(
+                max(atan2(y - (height - r), x - (width - r)), 0),
+                .pi / 2
+            )
+            distance = rightEnd + angle * r
+            isHorizontal = false
+            isCorner = true
+        } else if x < r, y > height - r {
+            let angle = min(
+                max(atan2(y - (height - r), x - r), .pi / 2),
+                .pi
+            )
+            distance = bottomEnd + (angle - .pi / 2) * r
+            isHorizontal = false
+            isCorner = true
+        } else if x < r, y < r {
+            var angle = atan2(y - r, x - r)
+            if angle < 0 { angle += 2 * .pi }
+            angle = min(max(angle, .pi), 3 * .pi / 2)
+            distance = leftEnd + (angle - .pi) * r
+            isHorizontal = false
+            isCorner = true
+        } else {
+            let distances = [
+                abs(y),
+                abs(width - x),
+                abs(height - y),
+                abs(x),
+            ]
+            let edge = distances.enumerated().min { $0.element < $1.element }?.offset ?? 0
+
+            switch edge {
+            case 1:
+                distance = topRightEnd + min(max(y - r, 0), vertical)
+                isHorizontal = false
+            case 2:
+                distance = bottomRightEnd + min(max(width - r - x, 0), horizontal)
+                isHorizontal = true
+            case 3:
+                distance = bottomLeftEnd + min(max(height - r - y, 0), vertical)
+                isHorizontal = false
+            default:
+                distance = min(max(x - r, 0), horizontal)
+                isHorizontal = true
+            }
+            isCorner = false
+        }
+
+        return (
+            (distance / perimeter).truncatingRemainder(dividingBy: 1),
+            isHorizontal,
+            isCorner
+        )
     }
 
     // ── Conic stop arrays ([pos 0…1, alpha] pairs, flattened) ──
@@ -127,6 +279,11 @@ struct RotateBeamConfig {
         let phase = t / spec.defaults.rotateHueShiftPeriod
         return -hueRange + 2 * hueRange * PulseDriver.pingPong(phase)
     }
+
+    func blobHuePhase(at t: Double) -> Double {
+        guard !staticColors else { return -1 }
+        return (t / 8).truncatingRemainder(dividingBy: 1)
+    }
 }
 
 /// The three composited layers of the rotate-family beam, driven per-frame by
@@ -149,6 +306,7 @@ struct RotateBeamLayers: View {
     private func layers(at t: Double, fade: Double) -> some View {
         let angle = config.beamAngle(at: t)
         let hue = config.hueShiftDegrees(at: t)
+        let blobHuePhase = config.blobHuePhase(at: t)
         // Web parity: with staticColors the CSS stroke/inner layers have NO
         // filter at all — brightness/saturate exist only inside the hue-shift
         // keyframes. Only the bloom keeps its (static) filter.
@@ -175,6 +333,7 @@ struct RotateBeamLayers: View {
                 shaderLayer(
                     size: size,
                     angle: angle,
+                    blobHuePhase: blobHuePhase,
                     kind: 1,
                     edgeMaskPx: config.size == .md ? config.spec.rotate.innerEdgeMaskPx : 0,
                     blobs: config.innerBlobs(in: size),
@@ -192,6 +351,7 @@ struct RotateBeamLayers: View {
                 shaderLayer(
                     size: size,
                     angle: angle,
+                    blobHuePhase: blobHuePhase,
                     kind: 0,
                     edgeMaskPx: 0,
                     blobs: config.strokeBlobs(in: size),
@@ -209,6 +369,7 @@ struct RotateBeamLayers: View {
                 shaderLayer(
                     size: size,
                     angle: angle,
+                    blobHuePhase: blobHuePhase,
                     kind: 2,
                     edgeMaskPx: 0,
                     blobs: [],
@@ -228,6 +389,7 @@ struct RotateBeamLayers: View {
     private func shaderLayer(
         size: CGSize,
         angle: Double,
+        blobHuePhase: Double,
         kind: Double,
         edgeMaskPx: Double,
         blobs: [Float],
@@ -243,6 +405,8 @@ struct RotateBeamLayers: View {
             .float2(size),
             .float(angle),
             .float(Float(config.adaptiveBeamCount(for: size))),
+            .float(config.usesPerimeterBlobs(for: size) ? 1 : 0),
+            .float(blobHuePhase),
             .float(config.radius),
             .float(config.borderWidth),
             .float(kind),
